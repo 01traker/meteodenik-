@@ -1,3 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">MeteoDenik</string>
+    <string name="app_name">MeteoDeník</string>
+    <string name="title_activity_detail_mesta">Detail města</string>
+
+    <!-- Seznam měst -->
+    <string name="otevri_detail">Otevřít detail města</string>
+    <string name="poslat_zpravu">Zapsat záznam</string>
+
+    <plurals name="pocet_zaznamu">
+        <item quantity="one">Moje města — %d záznam</item>
+        <item quantity="few">Moje města — %d záznamy</item>
+        <item quantity="many">Moje města — %d záznamu</item>
+        <item quantity="other">Moje města — %d záznamů</item>
+    </plurals>
+
+    <!-- Detail města -->
+    <string name="mesto_nezname">Neznámé město</string>
+    <string name="sdilet_zaznam">Sdílet záznam</string>
+    <string name="sdileny_text">%1$s: %2$.1f °C — zapsáno v MeteoDeníku</string>
+    <string name="detail_souhrn">%1$s má právě %2$.1f °C</string>
+    <string name="teplota_format">%1$.1f °C</string>
+    <string name="teplota_chybi">Teplota není k dispozici</string>
+    <string name="sdileni_chyba">Sdílení se nepodařilo</string>
+
+    <!-- Poloha -->
+    <string name="poloha_titulek">Počasí v místě, kde jste</string>
+    <string name="poloha_zjistit">Zjistit moji polohu</string>
+    <string name="poloha_vysvetleni">Přibližnou polohu potřebujeme, abychom vám mohli zobrazit počasí v okolí, kde se právě nacházíte. Vaše poloha nám pomůže určit správné místo pro předpověď.</string>
+    <string name="poloha_pokracovat">Rozumím, pokračovat</string>
+    <string name="poloha_odmitnuto">Poloha nebyla povolena. Ostatní funkce MeteoDeníku můžete dál používat.</string>
+    <string name="poloha_odmitnuto_natrvalo">Systém se už na oprávnění nezeptá. Pokud chcete zobrazit počasí podle své polohy, povolte přístup v nastavení aplikace.</string>
+    <string name="poloha_nastaveni">Otevřít nastavení</string>
+    <string name="poloha_povolena">Poloha je povolena.</string>
+    <string name="poloha_nedostupna">Aktuální souřadnice nejsou dostupné.</string>
+    <string name="poloha_souradnice">Vaše poloha: %1$.4f, %2$.4f</string>
+
+    <string name="poloha_obnovit">Obnovit polohu</string>
+    <string name="zpet_na_mesta">Zpět na města</string>
+    <string name="moje_poloha">Moje poloha</string>
 </resources>
