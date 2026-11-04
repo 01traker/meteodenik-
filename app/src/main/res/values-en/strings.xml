@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Weather Diary</string>
+    <string name="title_activity_detail_mesta">City detail</string>
+
+    <!-- City list -->
+    <string name="otevri_detail">Open city details</string>
+    <string name="poslat_zpravu">Save entry</string>
+
+    <plurals name="pocet_zaznamu">
+        <item quantity="one">My cities — %d entry</item>
+        <item quantity="other">My cities — %d entries</item>
+    </plurals>
+
+    <!-- City detail -->
+    <string name="mesto_nezname">Unknown city</string>
+    <string name="sdilet_zaznam">Share entry</string>
+    <string name="sdileny_text">%1$s: %2$.1f °C — recorded in Weather Diary</string>
+    <string name="detail_souhrn">%1$s is currently %2$.1f °C</string>
+    <string name="teplota_format">%1$.1f °C</string>
+    <string name="teplota_chybi">Temperature is not available</string>
+    <string name="sdileni_chyba">Sharing failed</string>
+
+    <!-- Location -->
+    <string name="poloha_titulek">Weather at your location</string>
+    <string name="poloha_zjistit">Find my location</string>
+    <string name="poloha_vysvetleni">We need your approximate location to show you the weather nearby. Your location helps us find the right place for the forecast.</string>
+    <string name="poloha_pokracovat">I understand, continue</string>
+    <string name="poloha_odmitnuto">Location permission was denied. You can still use the other features of Weather Diary.</string>
+    <string name="poloha_odmitnuto_natrvalo">The system will no longer ask for permission. Enable location access in app settings to see local weather.</string>
+    <string name="poloha_nastaveni">Open settings</string>
+    <string name="poloha_povolena">Location permission granted.</string>
+    <string name="poloha_nedostupna">Current coordinates are unavailable.</string>
+    <string name="poloha_souradnice">Your location: %1$.4f, %2$.4f</string>
+
+    <string name="poloha_obnovit">Refresh location</string>
+    <string name="zpet_na_mesta">Back to cities</string>
+    <string name="moje_poloha">My location</string>
+</resources>
