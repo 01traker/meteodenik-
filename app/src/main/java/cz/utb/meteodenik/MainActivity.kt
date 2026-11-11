@@ -20,6 +20,12 @@ import cz.utb.meteodenik.ui.theme.MeteoDenikTheme
 import android.content.IntentFilter
 import androidx.core.content.ContextCompat
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.unit.dp
+import cz.utb.meteodenik.ui.VizitkaKarta
+
 private const val TAG = "Cyklus"
 
 class MainActivity : ComponentActivity() {
@@ -81,9 +87,22 @@ class MainActivity : ComponentActivity() {
         setContent {
             MeteoDenikTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    SeznamMestObrazovka(
-                        modifier = Modifier.padding(innerPadding)
-                    )
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(innerPadding)
+                            .padding(16.dp)
+                    ) {
+                        VizitkaKarta(
+                            jmeno = "Tomáš Dvořák",
+                            obor = "Softwarové inženýrství",
+                            email = "t_dvorak@utb.cz"
+                        )
+
+                        Spacer(modifier = Modifier.height(16.dp))
+
+                        SeznamMestObrazovka(modifier = Modifier.weight(1f))
+                    }
                 }
             }
         }
