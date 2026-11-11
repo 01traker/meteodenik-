@@ -1,10 +1,16 @@
+
 package cz.utb.meteodenik
 
-class StareMesto(var nazev: String?, val teplota: Double?) {
+data class StareMesto(
+    val id: Int,
+    val nazev: String,
+    val teplota: Double? = null
+) {
     fun popis(): String {
-        if (nazev != null && teplota != null) {
-            return nazev + ": " + teplota
+        return if (teplota != null) {
+            "$nazev: $teplota"
+        } else {
+            "$nazev: neznámá teplota"
         }
-        return "neznámé"
     }
 }
