@@ -8,9 +8,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.height
-//import androidx.compose.foundation.layout.weight
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
@@ -18,28 +17,30 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import cz.utb.meteodenik.DetailMestaActivity
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import cz.utb.meteodenik.MestaViewModel
 import cz.utb.meteodenik.R
 import cz.utb.meteodenik.StareMesto
 import cz.utb.meteodenik.ZaznamUlozenReceiver
 
-import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import cz.utb.meteodenik.MestaViewModel
-
 @Composable
-fun SeznamMestObrazovka(modifier: Modifier = Modifier) {
-    var zobrazeniPolohy by remember { mutableStateOf(false) }
+fun SeznamMestObrazovka(
+    modifier: Modifier = Modifier,
+    onOtevritDetail: (Int) -> Unit
+) {
+    var zobrazeniPolohy by rememberSaveable { mutableStateOf(false) }
 
     Column(modifier = modifier.fillMaxSize()) {
         Button(
@@ -61,60 +62,45 @@ fun SeznamMestObrazovka(modifier: Modifier = Modifier) {
             )
         } else {
             MestaObrazovka(
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
+                onOtevritDetail = onOtevritDetail
             )
         }
     }
 }
 
-
 @Composable
-fun MestaObrazovka(modifier: Modifier = Modifier) {
+fun MestaObrazovka(
+    modifier: Modifier = Modifier,
+    onOtevritDetail: (Int) -> Unit
+) {
     val context = LocalContext.current
 
     val viewModel: MestaViewModel = viewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    var novyNazev by remember { mutableStateOf("") }
+    //var novyNazev by remember { mutableStateOf("") }
+    // Rozepsaný text je pouze stav UI, proto ho ukládáme pomocí rememberSaveable.
+    var novyNazev by rememberSaveable { mutableStateOf("") }
 
     MestaObsah(
         mesta = uiState.mesta,
         novyNazev = novyNazev,
         chyba = uiState.chyba,
         modifier = modifier,
-        onNazevZmenen = {
-            novyNazev = it
-        },
+        onNazevZmenen = { novyNazev = it },
         onPridatMesto = {
             if (viewModel.pridatMesto(novyNazev)) {
                 novyNazev = ""
             }
         },
-        onSmazatMesto = { id ->
-            viewModel.smazatMesto(id)
-        },
+        onSmazatMesto = viewModel::smazatMesto,
         onOtevritDetail = { mesto ->
-            val intent = Intent(
-                context,
-                DetailMestaActivity::class.java
-            ).apply {
-                putExtra(
-                    DetailMestaActivity.EXTRA_MESTO,
-                    mesto.nazev
-                )
-                putExtra(
-                    DetailMestaActivity.EXTRA_TEPLOTA,
-                    mesto.teplota ?: Double.NaN
-                )
-            }
-
-            context.startActivity(intent)
+            onOtevritDetail(mesto.id)
         },
         onPoslatZpravu = {
             context.sendBroadcast(
-                Intent(
-                    ZaznamUlozenReceiver.ACTION_ZAZNAM_ULOZEN
-                ).apply {
+                Intent(ZaznamUlozenReceiver.ACTION_ZAZNAM_ULOZEN).apply {
                     setPackage(context.packageName)
                     putExtra(
                         ZaznamUlozenReceiver.EXTRA_MESTO,
@@ -125,7 +111,6 @@ fun MestaObrazovka(modifier: Modifier = Modifier) {
         }
     )
 }
-
 
 @Composable
 fun MestaObsah(
@@ -154,7 +139,6 @@ fun MestaObsah(
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        // Vstupní pole pro nové město.
         OutlinedTextField(
             value = novyNazev,
             onValueChange = onNazevZmenen,
@@ -180,7 +164,6 @@ fun MestaObsah(
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        // Seznam měst.
         LazyColumn(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -191,12 +174,8 @@ fun MestaObsah(
             ) { mesto ->
                 MestoKarta(
                     mesto = mesto,
-                    onOtevritDetail = {
-                        onOtevritDetail(mesto)
-                    },
-                    onSmazat = {
-                        onSmazatMesto(mesto.id)
-                    }
+                    onOtevritDetail = { onOtevritDetail(mesto) },
+                    onSmazat = { onSmazatMesto(mesto.id) }
                 )
             }
         }
@@ -216,21 +195,13 @@ fun MestoKarta(
     onOtevritDetail: () -> Unit,
     onSmazat: () -> Unit
 ) {
-    Card(
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Column(
-            modifier = Modifier.padding(12.dp)
-        ) {
-            Text(
-                text = mesto.popis()
-            )
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(12.dp)) {
+            Text(text = mesto.popis())
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = onOtevritDetail) {
                     Text(stringResource(R.string.otevri_detail))
                 }
@@ -241,4 +212,24 @@ fun MestoKarta(
             }
         }
     }
+}
+
+
+@Preview(showBackground = true)
+@Composable
+fun MestaObsahPreview() {
+    MestaObsah(
+        mesta = listOf(
+            StareMesto(1, "Zlín", 21.4),
+            StareMesto(2, "Brno", 23.1),
+            StareMesto(3, "Ostrava", 19.8)
+        ),
+        novyNazev = "",
+        chyba = null,
+        onNazevZmenen = {},
+        onPridatMesto = {},
+        onSmazatMesto = {},
+        onOtevritDetail = {},
+        onPoslatZpravu = {}
+    )
 }

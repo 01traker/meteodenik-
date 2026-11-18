@@ -1,5 +1,4 @@
-
-package cz.utb.meteodenik.ui
+package cz.utb.meteodenik.ui.detail
 
 import android.content.Intent
 import android.util.Log
@@ -14,25 +13,33 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import cz.utb.meteodenik.R
+import cz.utb.meteodenik.StareMesto
 
-private const val TAG = "Cyklus"
+private const val TAG = "DetailObrazovka"
 
 @Composable
 fun DetailObrazovka(
-    mesto: String,
-    teplota: Double
+    mesto: StareMesto?,
+    onZpet: () -> Unit
 ) {
     val context = LocalContext.current
 
+    val nazevMesta = mesto?.nazev
+        ?: stringResource(R.string.mesto_nezname)
+
+    val teplota = mesto?.teplota ?: Double.NaN
+
     val sdilenyText = stringResource(
         R.string.sdileny_text,
-        mesto,
+        nazevMesta,
         teplota
     )
+
     val titulekSdileni = stringResource(R.string.sdilet_zaznam)
 
     Column(modifier = Modifier.padding(16.dp)) {
-        Text(text = mesto)
+
+        Text(text = nazevMesta)
 
         Text(
             text = if (teplota.isNaN()) {
@@ -41,6 +48,10 @@ fun DetailObrazovka(
                 stringResource(R.string.teplota_format, teplota)
             }
         )
+
+        Button(onClick = onZpet) {
+            Text("Zpět")
+        }
 
         Button(onClick = {
             val sendIntent = Intent(Intent.ACTION_SEND).apply {
@@ -57,6 +68,7 @@ fun DetailObrazovka(
                 )
             } catch (e: Exception) {
                 Log.e(TAG, "Sdílení se nepodařilo", e)
+
                 Toast.makeText(
                     context,
                     "Sdílení se nepodařilo",

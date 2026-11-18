@@ -1,7 +1,7 @@
 
 package cz.utb.meteodenik
-
-import cz.utb.meteodenik.ui.DetailObrazovka
+/*
+import cz.utb.meteodenik.ui.detail.DetailObrazovka
 import android.content.Intent
 import android.os.Bundle
 import android.util.Log
@@ -76,3 +76,4 @@ class DetailMestaActivity : ComponentActivity() {
         Log.d(TAG, "DetailMestaActivity onDestroy (isFinishing = $isFinishing)")
     }
 }
+*/

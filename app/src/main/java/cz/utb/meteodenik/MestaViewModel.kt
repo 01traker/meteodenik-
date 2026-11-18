@@ -1,11 +1,14 @@
 
 package cz.utb.meteodenik
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+
+//private const val TAG = "MestaViewModel"
 
 class MestaViewModel : ViewModel() {
 
@@ -14,7 +17,6 @@ class MestaViewModel : ViewModel() {
     val uiState: StateFlow<MestaUiState> = _uiState.asStateFlow()
 
     private var dalsiId = 4
-
 
     fun pridatMesto(nazev: String): Boolean {
         val novyNazev = nazev.trim()
@@ -53,7 +55,6 @@ class MestaViewModel : ViewModel() {
         return true
     }
 
-
     fun smazatMesto(id: Int) {
         _uiState.update {
             it.copy(
@@ -64,4 +65,10 @@ class MestaViewModel : ViewModel() {
             )
         }
     }
+    /*
+    override fun onCleared() {
+        super.onCleared()
+        Log.d(TAG, "MestaViewModel onCleared")
+    }
+    */
 }
