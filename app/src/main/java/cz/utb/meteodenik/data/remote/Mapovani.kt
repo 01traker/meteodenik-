@@ -1,0 +1,31 @@
+package cz.utb.meteodenik.data.remote
+
+import cz.utb.meteodenik.data.remote.dto.PredpovedDto
+import cz.utb.meteodenik.model.MeteoZaznam
+import cz.utb.meteodenik.model.StavPocasi
+import java.time.LocalDateTime
+
+fun PredpovedDto.toDomain(): MeteoZaznam {
+    val aktualne = current
+
+    val stav = when (aktualne.kodPocasi) {
+        0 -> StavPocasi.JASNO
+        1, 2 -> StavPocasi.POLOJASNO
+        3 -> StavPocasi.ZATAZENO
+        45, 48 -> StavPocasi.MLHA
+        51, 53, 55, 56, 57 -> StavPocasi.MRHOLENI
+        61, 63, 65, 66, 67 -> StavPocasi.DEST
+        71, 73, 75, 77 -> StavPocasi.SNEZENI
+        80, 81, 82, 85, 86 -> StavPocasi.PREHANKY
+        95, 96, 99 -> StavPocasi.BOURKA
+        else -> StavPocasi.NEZNAMY
+    }
+
+    return MeteoZaznam(
+        cas = LocalDateTime.parse(aktualne.time),
+        teplotaC = aktualne.teplotaC,
+        vlhkostProcent = aktualne.vlhkost,
+        rychlostVetruKmH = aktualne.rychlostVetru,
+        stav = stav
+    )
+}

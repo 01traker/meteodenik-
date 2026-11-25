@@ -37,4 +37,35 @@
     <string name="zpet_na_mesta">Back to cities</string>
     <string name="moje_poloha">My location</string>
 
+
+    <string name="chyba_bez_pripojeni">You are not connected to the internet.</string>
+    <string name="chyba_server_neodpovida">The server is not responding. Try again later.</string>
+    <string name="chyba_prilis_mnoho_dotazu">Too many requests. Try again in a minute.</string>
+    <string name="chyba_pozadavku">The request could not be completed.</string>
+    <string name="chyba_serveru">The data provider is experiencing problems.</string>
+    <string name="chyba_neplatna_odpoved">The server returned an unexpected response.</string>
+    <string name="chyba_jina_site">The network request could not be completed.</string>
+    <string name="akce_zkusit_znovu">Try again</string>
+
+
+    <string name="pocasi_jasno">Clear ☀️</string>
+    <string name="pocasi_polojasno">Partly cloudy 🌤️</string>
+    <string name="pocasi_zatazeno">Overcast ☁️</string>
+    <string name="pocasi_mlha">Fog 🌫️</string>
+    <string name="pocasi_mrholeni">Drizzle 🌦️</string>
+    <string name="pocasi_dest">Rain 🌧️</string>
+    <string name="pocasi_snezeni">Snow ❄️</string>
+    <string name="pocasi_prehanky">Showers 🌦️</string>
+    <string name="pocasi_bourka">Thunderstorm ⛈️</string>
+    <string name="pocasi_neznamy">Unknown weather</string>
+
+
+    <string name="chyba_pocasi_sit">Could not connect to the internet.</string>
+    <string name="chyba_pocasi_http">The server returned an HTTP error.</string>
+    <string name="chyba_pocasi_data">The server returned invalid data.</string>
+    <string name="chyba_pocasi_ostatni">An unexpected error occurred while loading weather.</string>
+    <string name="zkusit_znovu">Try again</string>
+    <string name="obnovit_pocasi">Refresh weather</string>
+
+
 </resources>

@@ -1,5 +1,5 @@
-
 package cz.utb.meteodenik.ui
+import cz.utb.meteodenik.TypChybyPocasi
 
 import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
@@ -72,7 +72,7 @@ fun SeznamMestObrazovka(
 @Composable
 fun MestaObrazovka(
     modifier: Modifier = Modifier,
-    onOtevritDetail: (Int) -> Unit
+    onOtevritDetail: (Int) -> Unit,
 ) {
     val context = LocalContext.current
 
@@ -84,6 +84,9 @@ fun MestaObrazovka(
     var novyNazev by rememberSaveable { mutableStateOf("") }
 
     MestaObsah(
+        chybaPocasi = uiState.chybaPocasi,
+        nacitani = uiState.nacitani,
+        onObnovitPocasi = viewModel::obnovitPocasi,
         mesta = uiState.mesta,
         novyNazev = novyNazev,
         chyba = uiState.chyba,
@@ -122,7 +125,10 @@ fun MestaObsah(
     onPridatMesto: () -> Unit,
     onSmazatMesto: (Int) -> Unit,
     onOtevritDetail: (StareMesto) -> Unit,
-    onPoslatZpravu: () -> Unit
+    onPoslatZpravu: () -> Unit,
+    nacitani: Boolean,
+    onObnovitPocasi: () -> Unit,
+    chybaPocasi: TypChybyPocasi? = null,
 ) {
     Column(
         modifier = modifier
@@ -161,8 +167,46 @@ fun MestaObsah(
                 modifier = Modifier.padding(vertical = 4.dp)
             )
         }
+        if (chybaPocasi != null) {
+            val textChyby = when (chybaPocasi) {
+                TypChybyPocasi.SIT ->
+                    R.string.chyba_pocasi_sit
+
+                TypChybyPocasi.HTTP ->
+                    R.string.chyba_pocasi_http
+
+                TypChybyPocasi.DATA ->
+                    R.string.chyba_pocasi_data
+
+                TypChybyPocasi.OSTATNI ->
+                    R.string.chyba_pocasi_ostatni
+            }
+
+            Text(
+                text = stringResource(textChyby),
+                color = androidx.compose.material3.MaterialTheme
+                    .colorScheme.error
+            )
+        }
 
         Spacer(modifier = Modifier.height(12.dp))
+
+        if (nacitani) {
+            androidx.compose.material3.CircularProgressIndicator()
+        }
+
+        Button(
+            onClick = onObnovitPocasi,
+            enabled = !nacitani
+        ) {
+            Text(
+                if (chybaPocasi != null) {
+                    stringResource(R.string.zkusit_znovu)
+                } else {
+                    stringResource(R.string.obnovit_pocasi)
+                }
+            )
+        }
 
         LazyColumn(
             modifier = Modifier.weight(1f),
@@ -198,6 +242,11 @@ fun MestoKarta(
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(12.dp)) {
             Text(text = mesto.popis())
+            if (mesto.pocasi != null) {
+                Text(
+                    text = "Vlhkost: ${mesto.pocasi.vlhkostProcent} %"
+                )
+            }
 
             Spacer(modifier = Modifier.height(8.dp))
 
@@ -226,6 +275,8 @@ fun MestaObsahPreview() {
         ),
         novyNazev = "",
         chyba = null,
+        nacitani = false,
+        onObnovitPocasi = {},
         onNazevZmenen = {},
         onPridatMesto = {},
         onSmazatMesto = {},

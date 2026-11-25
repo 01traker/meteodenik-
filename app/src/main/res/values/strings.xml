@@ -48,4 +48,35 @@
     <string name="vizitka_ukazka_obor">Softwarové inženýrství, 1. ročník navazujícího studia</string>
     <string name="vizitka_ukazka_email">t_dvorak@utb.cz</string>
 
+
+    <string name="chyba_bez_pripojeni">Nejste připojeni k internetu. Zkontrolujte Wi-Fi nebo mobilní data.</string>
+    <string name="chyba_server_neodpovida">Server neodpovídá. Zkuste to prosím za chvíli.</string>
+    <string name="chyba_prilis_mnoho_dotazu">Dosáhli jste limitu dotazů. Zkuste to za minutu.</string>
+    <string name="chyba_pozadavku">Data se nepovedlo načíst. Zkuste město odebrat a přidat znovu.</string>
+    <string name="chyba_serveru">Na straně poskytovatele dat je porucha. Zkuste to později.</string>
+    <string name="chyba_neplatna_odpoved">Server poslal neočekávanou odpověď.</string>
+    <string name="chyba_jina_site">Spojení se nepovedlo dokončit.</string>
+    <string name="akce_zkusit_znovu">Zkusit znovu</string>
+
+
+    <string name="pocasi_jasno">Jasno ☀️</string>
+    <string name="pocasi_polojasno">Polojasno 🌤️</string>
+    <string name="pocasi_zatazeno">Zataženo ☁️</string>
+    <string name="pocasi_mlha">Mlha 🌫️</string>
+    <string name="pocasi_mrholeni">Mrholení 🌦️</string>
+    <string name="pocasi_dest">Déšť 🌧️</string>
+    <string name="pocasi_snezeni">Sněžení ❄️</string>
+    <string name="pocasi_prehanky">Přeháňky 🌦️</string>
+    <string name="pocasi_bourka">Bouřka ⛈️</string>
+    <string name="pocasi_neznamy">Neznámé počasí</string>
+
+    <string name="chyba_pocasi_sit">Nepodařilo se připojit k internetu.</string>
+    <string name="chyba_pocasi_http">Server vrátil chybu HTTP.</string>
+    <string name="chyba_pocasi_data">Server vrátil neplatná data.</string>
+    <string name="chyba_pocasi_ostatni">Při načítání počasí nastala neočekávaná chyba.</string>
+    <string name="zkusit_znovu">Zkusit znovu</string>
+    <string name="obnovit_pocasi">Obnovit počasí</string>
+
+
+
 </resources>
