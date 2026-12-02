@@ -20,8 +20,10 @@ import cz.utb.meteodenik.navigace.MeteoDenikNavHost
 import cz.utb.meteodenik.ui.VizitkaKarta
 import cz.utb.meteodenik.ui.theme.MeteoDenikTheme
 
+import dagger.hilt.android.AndroidEntryPoint
 private const val TAG = "Cyklus"
 
+@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
     private val receiver = ZaznamUlozenReceiver { mesto ->

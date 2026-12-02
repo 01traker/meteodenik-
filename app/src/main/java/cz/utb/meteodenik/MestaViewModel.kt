@@ -2,25 +2,50 @@ package cz.utb.meteodenik
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import cz.utb.meteodenik.data.DuvodSelhani
 import cz.utb.meteodenik.data.MeteoRepository
+import cz.utb.meteodenik.data.VysledekSite
+import cz.utb.meteodenik.model.Mesto
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.serialization.SerializationException
-import retrofit2.HttpException
-import java.io.IOException
+import javax.inject.Inject
 
-class MestaViewModel : ViewModel() {
+@HiltViewModel
+class MestaViewModel @Inject constructor(
+    private val repository: MeteoRepository
+) : ViewModel() {
 
-    private val repository = MeteoRepository()
+    private data class StavAkce(
+        val nacitani: Boolean = false,
+        val chyba: TypChybyPocasi? = null,
+        val zprava: String? = null
+    )
 
-    private val _uiState = MutableStateFlow(MestaUiState())
-    val uiState: StateFlow<MestaUiState> = _uiState.asStateFlow()
+    private val stavAkce = MutableStateFlow(StavAkce())
 
-    private var dalsiId = 4
+    val uiState: StateFlow<MestaUiState> =
+        combine(
+            repository.sledujMesta(),
+            stavAkce
+        ) { mesta, akce ->
+            MestaUiState(
+                mesta = mesta,
+                chyba = akce.zprava,
+                chybaPocasi = akce.chyba,
+                nacitani = akce.nacitani
+            )
+        }.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = MestaUiState(nacitani = true)
+        )
 
     init {
         obnovitPocasi()
@@ -28,112 +53,134 @@ class MestaViewModel : ViewModel() {
 
     fun obnovitPocasi() {
         viewModelScope.launch {
-            _uiState.update {
+
+            stavAkce.update {
                 it.copy(
                     nacitani = true,
-                    chybaPocasi = null
+                    chyba = null,
+                    zprava = null
                 )
             }
 
             try {
-                val mesta = _uiState.value.mesta
+                val chyba = repository.obnovPocasi()
 
-                for (mesto in mesta) {
-                    val sirka = mesto.zemepisnaSirka ?: continue
-                    val delka = mesto.zemepisnaDelka ?: continue
+                stavAkce.update {
+                    it.copy(chyba = chyba?.naTypChyby())
+                }
 
-                    try {
-                        val pocasi = repository.nactiPocasi(
-                            sirka,
-                            delka
-                        )
-
-                        _uiState.update { stav ->
-                            stav.copy(
-                                mesta = stav.mesta.map {
-                                    if (it.id == mesto.id) {
-                                        it.copy(
-                                            teplota = pocasi.teplotaC,
-                                            pocasi = pocasi
-                                        )
-                                    } else {
-                                        it
-                                    }
-                                }
-                            )
-                        }
-
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (e: IOException) {
-                        zaznamenatChybu(TypChybyPocasi.SIT)
-                    } catch (e: HttpException) {
-                        zaznamenatChybu(TypChybyPocasi.HTTP)
-                    } catch (e: SerializationException) {
-                        zaznamenatChybu(TypChybyPocasi.DATA)
-                    } catch (e: Exception) {
-                        zaznamenatChybu(TypChybyPocasi.OSTATNI)
-                    }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                stavAkce.update {
+                    it.copy(chyba = TypChybyPocasi.OSTATNI)
                 }
             } finally {
-                _uiState.update {
+                stavAkce.update {
                     it.copy(nacitani = false)
                 }
             }
         }
     }
 
-    private fun zaznamenatChybu(chyba: TypChybyPocasi) {
-        _uiState.update {
-            it.copy(
-                chybaPocasi = it.chybaPocasi ?: chyba
-            )
-        }
-    }
+    fun pridatMesto(nazev: String) {
+        val dotaz = nazev.trim()
 
-    fun pridatMesto(nazev: String): Boolean {
-        val novyNazev = nazev.trim()
-
-        if (novyNazev.isBlank()) {
-            _uiState.update {
-                it.copy(chyba = "Zadej název města.")
+        if (dotaz.isBlank()) {
+            stavAkce.update {
+                it.copy(zprava = "Zadej název města.")
             }
-            return false
+            return
         }
 
-        if (_uiState.value.mesta.any {
-                it.nazev.equals(novyNazev, ignoreCase = true)
+        if (uiState.value.mesta.any {
+                it.mesto.nazev.equals(dotaz, ignoreCase = true)
             }
         ) {
-            _uiState.update {
-                it.copy(chyba = "Toto město už v seznamu existuje.")
+            stavAkce.update {
+                it.copy(zprava = "Toto město už v seznamu existuje.")
             }
-            return false
+            return
         }
 
-        val noveMesto = StareMesto(
-            id = dalsiId++,
-            nazev = novyNazev
-        )
+        viewModelScope.launch {
+            stavAkce.update {
+                it.copy(
+                    nacitani = true,
+                    chyba = null,
+                    zprava = null
+                )
+            }
 
-        _uiState.update {
-            it.copy(
-                mesta = it.mesta + noveMesto,
-                chyba = null
-            )
+            try {
+                when (val vysledek = repository.najdiMesta(dotaz)) {
+
+                    is VysledekSite.Uspech -> {
+                        val nalezene = vysledek.data.firstOrNull()
+
+                        if (nalezene == null) {
+                            stavAkce.update {
+                                it.copy(zprava = "Město nebylo nalezeno.")
+                            }
+                        } else {
+                            repository.pridejMesto(nalezene)
+
+                            val chyba = repository.obnovPocasi()
+
+                            stavAkce.update {
+                                it.copy(chyba = chyba?.naTypChyby())
+                            }
+                        }
+                    }
+
+                    is VysledekSite.Selhani -> {
+                        stavAkce.update {
+                            it.copy(
+                                chyba = vysledek.duvod.naTypChyby()
+                            )
+                        }
+                    }
+                }
+
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                stavAkce.update {
+                    it.copy(chyba = TypChybyPocasi.OSTATNI)
+                }
+            } finally {
+                stavAkce.update {
+                    it.copy(nacitani = false)
+                }
+            }
         }
-
-        return true
     }
 
     fun smazatMesto(id: Int) {
-        _uiState.update {
-            it.copy(
-                mesta = it.mesta.filterNot { mesto ->
-                    mesto.id == id
-                },
-                chyba = null
-            )
+        val mesto = uiState.value.mesta
+            .firstOrNull { it.mesto.id == id }
+            ?.mesto ?: return
+
+        viewModelScope.launch {
+            repository.smazMesto(mesto)
         }
     }
+
+    private fun DuvodSelhani.naTypChyby(): TypChybyPocasi =
+        when (this) {
+            DuvodSelhani.BEZ_PRIPOJENI,
+            DuvodSelhani.SERVER_NEODPOVIDA ->
+                TypChybyPocasi.SIT
+
+            DuvodSelhani.PRILIS_MNOHO_DOTAZU,
+            DuvodSelhani.CHYBA_POZADAVKU,
+            DuvodSelhani.CHYBA_SERVERU ->
+                TypChybyPocasi.HTTP
+
+            DuvodSelhani.NEPLATNA_ODPOVED ->
+                TypChybyPocasi.DATA
+
+            DuvodSelhani.JINA_CHYBA_SITE ->
+                TypChybyPocasi.OSTATNI
+        }
 }

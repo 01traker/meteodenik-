@@ -4,7 +4,7 @@ package cz.utb.meteodenik.navigace
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -14,6 +14,8 @@ import cz.utb.meteodenik.MestaViewModel
 import cz.utb.meteodenik.ui.SeznamMestObrazovka
 import cz.utb.meteodenik.ui.detail.DetailObrazovka
 import cz.utb.meteodenik.ui.detail.DetailViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import cz.utb.meteodenik.StareMesto
 
 
 import androidx.compose.ui.Modifier
@@ -39,22 +41,22 @@ fun MeteoDenikNavHost(
 
         composable<Detail> { backStackEntry ->
 
-            //val destinace = backStackEntry.toRoute<Detail>()
-
             val detailViewModel: DetailViewModel =
-                viewModel(backStackEntry)
+                hiltViewModel(backStackEntry)
 
-            val seznamEntry = remember(backStackEntry) {
-                navController.getBackStackEntry<Seznam>()
-            }
+            val stav = detailViewModel.uiState
+                .collectAsStateWithLifecycle()
+                .value
 
-            val mestaViewModel: MestaViewModel =
-                viewModel(seznamEntry)
-
-            val uiState = mestaViewModel.uiState.collectAsStateWithLifecycle()
-
-            val mesto = uiState.value.mesta.firstOrNull {
-                it.id == detailViewModel.mestoId
+            val mesto = stav.mesto?.let {
+                StareMesto(
+                    id = it.id,
+                    nazev = it.nazev,
+                    teplota = stav.pocasi?.teplotaC,
+                    zemepisnaSirka = it.sirka,
+                    zemepisnaDelka = it.delka,
+                    pocasi = stav.pocasi
+                )
             }
 
             DetailObrazovka(

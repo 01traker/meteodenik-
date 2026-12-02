@@ -4,6 +4,8 @@ import cz.utb.meteodenik.data.remote.dto.PredpovedDto
 import cz.utb.meteodenik.model.MeteoZaznam
 import cz.utb.meteodenik.model.StavPocasi
 import java.time.LocalDateTime
+import cz.utb.meteodenik.data.remote.dto.GeoMistoDto
+import cz.utb.meteodenik.model.NalezeneMesto
 
 fun PredpovedDto.toDomain(): MeteoZaznam {
     val aktualne = current
@@ -29,3 +31,11 @@ fun PredpovedDto.toDomain(): MeteoZaznam {
         stav = stav
     )
 }
+fun GeoMistoDto.toDomain(): NalezeneMesto =
+    NalezeneMesto(
+        nazev = name,
+        kraj = admin1,
+        stat = country,
+        sirka = latitude,
+        delka = longitude
+    )

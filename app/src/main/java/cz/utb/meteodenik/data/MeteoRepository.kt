@@ -1,41 +1,27 @@
 package cz.utb.meteodenik.data
 
-import cz.utb.meteodenik.data.remote.Sit
-import cz.utb.meteodenik.data.remote.toDomain
-import cz.utb.meteodenik.model.MeteoZaznam
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import cz.utb.meteodenik.model.Mesto
+import cz.utb.meteodenik.model.MestoSPocasim
+import cz.utb.meteodenik.model.NalezeneMesto
+import kotlinx.coroutines.flow.Flow
 
-class MeteoRepository {
+interface MeteoRepository {
 
-    private val cache = mutableMapOf<
-            Pair<Double, Double>,
-            MeteoZaznam
-            >()
+    fun sledujMesta(): Flow<List<MestoSPocasim>>
 
-    suspend fun nactiPocasi(
-        sirka: Double,
-        delka: Double
-    ): MeteoZaznam = withContext(Dispatchers.IO) {
+    suspend fun obnovPocasi(
+        vynutit: Boolean = false
+    ): DuvodSelhani?
 
-        val klic = sirka to delka
+    suspend fun pridejMesto(
+        nalezene: NalezeneMesto
+    )
 
-        val zaznam = Sit.api.aktualniPocasi(
-            sirka = sirka,
-            delka = delka
-        ).toDomain()
+    suspend fun smazMesto(
+        mesto: Mesto
+    )
 
-        synchronized(cache) {
-            cache[klic] = zaznam
-        }
-
-        zaznam
-    }
-
-    fun ziskejZCache(
-        sirka: Double,
-        delka: Double
-    ): MeteoZaznam? = synchronized(cache) {
-        cache[sirka to delka]
-    }
+    suspend fun najdiMesta(
+        dotaz: String
+    ): VysledekSite<List<NalezeneMesto>>
 }

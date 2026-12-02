@@ -1,5 +1,7 @@
 package cz.utb.meteodenik
 
+import cz.utb.meteodenik.model.MestoSPocasim
+
 enum class TypChybyPocasi {
     SIT,
     HTTP,
@@ -8,26 +10,7 @@ enum class TypChybyPocasi {
 }
 
 data class MestaUiState(
-    val mesta: List<StareMesto> = listOf(
-        StareMesto(
-            id = 1,
-            nazev = "Zlín",
-            zemepisnaSirka = 49.2196,
-            zemepisnaDelka = 17.6733
-        ),
-        StareMesto(
-            id = 2,
-            nazev = "Brno",
-            zemepisnaSirka = 49.1951,
-            zemepisnaDelka = 16.6068
-        ),
-        StareMesto(
-            id = 3,
-            nazev = "Ostrava",
-            zemepisnaSirka = 49.8209,
-            zemepisnaDelka = 18.2625
-        )
-    ),
+    val mesta: List<MestoSPocasim> = emptyList(),
     val chyba: String? = null,
     val chybaPocasi: TypChybyPocasi? = null,
     val nacitani: Boolean = false

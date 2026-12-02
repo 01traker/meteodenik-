@@ -1,5 +1,5 @@
 package cz.utb.meteodenik.data.remote
-
+/*
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
 import retrofit2.Retrofit
@@ -19,3 +19,4 @@ object Sit {
         .build()
         .create(MeteoApi::class.java)
 }
+*/

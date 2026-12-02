@@ -29,11 +29,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import cz.utb.meteodenik.MestaViewModel
 import cz.utb.meteodenik.R
-import cz.utb.meteodenik.StareMesto
 import cz.utb.meteodenik.ZaznamUlozenReceiver
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import cz.utb.meteodenik.model.Mesto
+import cz.utb.meteodenik.model.MestoSPocasim
 
 @Composable
 fun SeznamMestObrazovka(
@@ -76,7 +78,7 @@ fun MestaObrazovka(
 ) {
     val context = LocalContext.current
 
-    val viewModel: MestaViewModel = viewModel()
+    val viewModel: MestaViewModel = hiltViewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     //var novyNazev by remember { mutableStateOf("") }
@@ -93,13 +95,12 @@ fun MestaObrazovka(
         modifier = modifier,
         onNazevZmenen = { novyNazev = it },
         onPridatMesto = {
-            if (viewModel.pridatMesto(novyNazev)) {
-                novyNazev = ""
-            }
+            viewModel.pridatMesto(novyNazev)
+            novyNazev = ""
         },
         onSmazatMesto = viewModel::smazatMesto,
         onOtevritDetail = { mesto ->
-            onOtevritDetail(mesto.id)
+            onOtevritDetail(mesto.mesto.id)
         },
         onPoslatZpravu = {
             context.sendBroadcast(
@@ -117,14 +118,14 @@ fun MestaObrazovka(
 
 @Composable
 fun MestaObsah(
-    mesta: List<StareMesto>,
+    mesta: List<MestoSPocasim>,
     novyNazev: String,
     chyba: String?,
     modifier: Modifier = Modifier,
     onNazevZmenen: (String) -> Unit,
     onPridatMesto: () -> Unit,
     onSmazatMesto: (Int) -> Unit,
-    onOtevritDetail: (StareMesto) -> Unit,
+    onOtevritDetail: (MestoSPocasim) -> Unit,
     onPoslatZpravu: () -> Unit,
     nacitani: Boolean,
     onObnovitPocasi: () -> Unit,
@@ -214,12 +215,12 @@ fun MestaObsah(
         ) {
             items(
                 items = mesta,
-                key = { mesto -> mesto.id }
+                key = { mesto -> mesto.mesto.id }
             ) { mesto ->
                 MestoKarta(
                     mesto = mesto,
                     onOtevritDetail = { onOtevritDetail(mesto) },
-                    onSmazat = { onSmazatMesto(mesto.id) }
+                    onSmazat = { onSmazatMesto(mesto.mesto.id) }
                 )
             }
         }
@@ -235,17 +236,25 @@ fun MestaObsah(
 
 @Composable
 fun MestoKarta(
-    mesto: StareMesto,
+    mesto: MestoSPocasim,
     onOtevritDetail: () -> Unit,
     onSmazat: () -> Unit
 ) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(12.dp)) {
-            Text(text = mesto.popis())
+
+            Text(text = mesto.mesto.nazev)
+
             if (mesto.pocasi != null) {
+                Text(
+                    text = "Teplota: ${mesto.pocasi.teplotaC} °C"
+                )
+
                 Text(
                     text = "Vlhkost: ${mesto.pocasi.vlhkostProcent} %"
                 )
+            } else {
+                Text("Počasí není dostupné.")
             }
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -269,9 +278,15 @@ fun MestoKarta(
 fun MestaObsahPreview() {
     MestaObsah(
         mesta = listOf(
-            StareMesto(1, "Zlín", 21.4),
-            StareMesto(2, "Brno", 23.1),
-            StareMesto(3, "Ostrava", 19.8)
+            MestoSPocasim(
+                Mesto(1, "Zlín", 49.2196, 17.6733)
+            ),
+            MestoSPocasim(
+                Mesto(2, "Brno", 49.1951, 16.6068)
+            ),
+            MestoSPocasim(
+                Mesto(3, "Ostrava", 49.8209, 18.2625)
+            )
         ),
         novyNazev = "",
         chyba = null,
