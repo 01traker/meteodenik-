@@ -83,4 +83,11 @@ dependencies {
     implementation(libs.hilt.android)
     ksp(libs.hilt.android.compiler)
     implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
+
+    // Lekce 09: WorkManager + Hilt Worker
+    implementation(libs.androidx.work.runtime.ktx)
+    implementation(libs.androidx.hilt.work)
+    ksp(libs.androidx.hilt.compiler)
+    androidTestImplementation(libs.androidx.work.testing)
+    implementation("androidx.work:work-runtime-ktx:2.10.1")
 }

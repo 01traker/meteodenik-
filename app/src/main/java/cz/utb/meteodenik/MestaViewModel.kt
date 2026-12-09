@@ -1,5 +1,6 @@
 package cz.utb.meteodenik
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cz.utb.meteodenik.data.DuvodSelhani
@@ -63,7 +64,9 @@ class MestaViewModel @Inject constructor(
             }
 
             try {
+                Log.d("Vlakna", "obnov() před: ${Thread.currentThread().name}")
                 val chyba = repository.obnovPocasi()
+                Log.d("Vlakna", "obnov() po: ${Thread.currentThread().name}")
 
                 stavAkce.update {
                     it.copy(chyba = chyba?.naTypChyby())

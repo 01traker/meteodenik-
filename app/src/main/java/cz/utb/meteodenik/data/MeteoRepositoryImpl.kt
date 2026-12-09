@@ -1,5 +1,6 @@
 package cz.utb.meteodenik.data
 
+import android.util.Log
 import cz.utb.meteodenik.data.local.MestoDao
 import cz.utb.meteodenik.data.local.MestoEntity
 import cz.utb.meteodenik.data.local.ZaznamEntity
@@ -33,6 +34,7 @@ class MeteoRepositoryImpl @Inject constructor(
     override suspend fun obnovPocasi(
         vynutit: Boolean
     ): DuvodSelhani? {
+        Log.d("Vlakna", "obnovPocasi(): ${Thread.currentThread().name}")
 
         var prvniChyba: DuvodSelhani? = null
 

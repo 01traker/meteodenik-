@@ -1,5 +1,4 @@
 package cz.utb.meteodenik.ui
-import cz.utb.meteodenik.TypChybyPocasi
 
 import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
@@ -19,7 +18,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -28,14 +26,15 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import cz.utb.meteodenik.MestaViewModel
+import cz.utb.meteodenik.TypChybyPocasi
 import cz.utb.meteodenik.R
 import cz.utb.meteodenik.ZaznamUlozenReceiver
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import cz.utb.meteodenik.model.Mesto
 import cz.utb.meteodenik.model.MestoSPocasim
+import cz.utb.meteodenik.prace.Planovac
 
 @Composable
 fun SeznamMestObrazovka(
@@ -59,9 +58,7 @@ fun SeznamMestObrazovka(
         }
 
         if (zobrazeniPolohy) {
-            PolohaObrazovka(
-                modifier = Modifier.weight(1f)
-            )
+            PolohaObrazovka(modifier = Modifier.weight(1f))
         } else {
             MestaObrazovka(
                 modifier = Modifier.weight(1f),
@@ -77,43 +74,68 @@ fun MestaObrazovka(
     onOtevritDetail: (Int) -> Unit,
 ) {
     val context = LocalContext.current
-
     val viewModel: MestaViewModel = hiltViewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-
-    //var novyNazev by remember { mutableStateOf("") }
-    // Rozepsaný text je pouze stav UI, proto ho ukládáme pomocí rememberSaveable.
     var novyNazev by rememberSaveable { mutableStateOf("") }
 
-    MestaObsah(
-        chybaPocasi = uiState.chybaPocasi,
-        nacitani = uiState.nacitani,
-        onObnovitPocasi = viewModel::obnovitPocasi,
-        mesta = uiState.mesta,
-        novyNazev = novyNazev,
-        chyba = uiState.chyba,
-        modifier = modifier,
-        onNazevZmenen = { novyNazev = it },
-        onPridatMesto = {
-            viewModel.pridatMesto(novyNazev)
-            novyNazev = ""
-        },
-        onSmazatMesto = viewModel::smazatMesto,
-        onOtevritDetail = { mesto ->
-            onOtevritDetail(mesto.mesto.id)
-        },
-        onPoslatZpravu = {
-            context.sendBroadcast(
-                Intent(ZaznamUlozenReceiver.ACTION_ZAZNAM_ULOZEN).apply {
-                    setPackage(context.packageName)
-                    putExtra(
-                        ZaznamUlozenReceiver.EXTRA_MESTO,
-                        "Zlín"
-                    )
-                }
-            )
+    val mestoProHistorii = uiState.mesta.firstOrNull()?.mesto?.nazev ?: "Zlín"
+
+    Column(modifier = modifier.fillMaxSize()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Button(
+                onClick = { Planovac.naplanujDenniAktualizaci(context) },
+                modifier = Modifier.weight(1f)
+            ) {
+                Text("Naplánovat aktualizaci")
+            }
+            Button(
+                onClick = { Planovac.aktualizujHned(context) },
+                modifier = Modifier.weight(1f)
+            ) {
+                Text("Aktualizovat hned")
+            }
         }
-    )
+
+        HistorieSekce(
+            mesto = mestoProHistorii,
+            modifier = Modifier.padding(horizontal = 16.dp)
+        )
+
+        StavUlohySekce(
+            mesto = mestoProHistorii,
+            modifier = Modifier.padding(horizontal = 16.dp)
+        )
+
+        MestaObsah(
+            chybaPocasi = uiState.chybaPocasi,
+            nacitani = uiState.nacitani,
+            onObnovitPocasi = viewModel::obnovitPocasi,
+            mesta = uiState.mesta,
+            novyNazev = novyNazev,
+            chyba = uiState.chyba,
+            modifier = Modifier.weight(1f),
+            onNazevZmenen = { novyNazev = it },
+            onPridatMesto = {
+                viewModel.pridatMesto(novyNazev)
+                novyNazev = ""
+            },
+            onSmazatMesto = viewModel::smazatMesto,
+            onOtevritDetail = { mesto -> onOtevritDetail(mesto.mesto.id) },
+            onPoslatZpravu = {
+                context.sendBroadcast(
+                    Intent(ZaznamUlozenReceiver.ACTION_ZAZNAM_ULOZEN).apply {
+                        setPackage(context.packageName)
+                        putExtra(ZaznamUlozenReceiver.EXTRA_MESTO, "Zlín")
+                    }
+                )
+            }
+        )
+    }
 }
 
 @Composable
@@ -168,25 +190,18 @@ fun MestaObsah(
                 modifier = Modifier.padding(vertical = 4.dp)
             )
         }
+
         if (chybaPocasi != null) {
             val textChyby = when (chybaPocasi) {
-                TypChybyPocasi.SIT ->
-                    R.string.chyba_pocasi_sit
-
-                TypChybyPocasi.HTTP ->
-                    R.string.chyba_pocasi_http
-
-                TypChybyPocasi.DATA ->
-                    R.string.chyba_pocasi_data
-
-                TypChybyPocasi.OSTATNI ->
-                    R.string.chyba_pocasi_ostatni
+                TypChybyPocasi.SIT -> R.string.chyba_pocasi_sit
+                TypChybyPocasi.HTTP -> R.string.chyba_pocasi_http
+                TypChybyPocasi.DATA -> R.string.chyba_pocasi_data
+                TypChybyPocasi.OSTATNI -> R.string.chyba_pocasi_ostatni
             }
 
             Text(
                 text = stringResource(textChyby),
-                color = androidx.compose.material3.MaterialTheme
-                    .colorScheme.error
+                color = androidx.compose.material3.MaterialTheme.colorScheme.error
             )
         }
 
@@ -242,28 +257,20 @@ fun MestoKarta(
 ) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(12.dp)) {
-
             Text(text = mesto.mesto.nazev)
 
             if (mesto.pocasi != null) {
-                Text(
-                    text = "Teplota: ${mesto.pocasi.teplotaC} °C"
-                )
-
-                Text(
-                    text = "Vlhkost: ${mesto.pocasi.vlhkostProcent} %"
-                )
+                Text(text = "Teplota: ${mesto.pocasi.teplotaC} °C")
+                Text(text = "Vlhkost: ${mesto.pocasi.vlhkostProcent} %")
             } else {
                 Text("Počasí není dostupné.")
             }
 
             Spacer(modifier = Modifier.height(8.dp))
-
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = onOtevritDetail) {
                     Text(stringResource(R.string.otevri_detail))
                 }
-
                 Button(onClick = onSmazat) {
                     Text("Smazat")
                 }
@@ -272,21 +279,14 @@ fun MestoKarta(
     }
 }
 
-
 @Preview(showBackground = true)
 @Composable
 fun MestaObsahPreview() {
     MestaObsah(
         mesta = listOf(
-            MestoSPocasim(
-                Mesto(1, "Zlín", 49.2196, 17.6733)
-            ),
-            MestoSPocasim(
-                Mesto(2, "Brno", 49.1951, 16.6068)
-            ),
-            MestoSPocasim(
-                Mesto(3, "Ostrava", 49.8209, 18.2625)
-            )
+            MestoSPocasim(Mesto(1, "Zlín", 49.2196, 17.6733)),
+            MestoSPocasim(Mesto(2, "Brno", 49.1951, 16.6068)),
+            MestoSPocasim(Mesto(3, "Ostrava", 49.8209, 18.2625))
         ),
         novyNazev = "",
         chyba = null,
